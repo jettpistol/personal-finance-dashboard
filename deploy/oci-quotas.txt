@@ -1,0 +1,24 @@
+# Oracle Cloud compartment quota policy for the Finanzas server.
+# Paste the statements below (without these comment lines) into one quota policy in the
+# root compartment. See docs/deploy/oracle-cloud.md, step 2.
+#
+# Allowlist: everything in each family is zeroed, then only what the server needs is
+# allowed, in the home region's availability domain only. Within one policy a later
+# statement supersedes an earlier one, so the "set" lines win over the "zero" lines.
+#
+# Replace before saving:
+#   <AD>      the availability domain name from the console, e.g. abcd:SA-SANTIAGO-1-AD-1
+#   <REGION>  the home region identifier, e.g. sa-santiago-1
+#
+# Limits: 1 OCPU and 6 GB of Ampere A1 (half the Always Free allowance), 100 GB of disk
+# (the 47-50 GB boot volume plus room to rebuild it), 5 volume backups (the free number).
+# Nothing else in compute or block storage can be created anywhere, so a paid AMD/Intel
+# shape, a second server or a bigger disk is refused instead of billed.
+
+zero compute-core quotas in tenancy
+set compute-core quota standard-a1-core-count to 1 in tenancy where request.ad = '<AD>'
+zero compute-memory quotas in tenancy
+set compute-memory quota standard-a1-memory-count to 6 in tenancy where request.ad = '<AD>'
+zero block-storage quotas in tenancy
+set block-storage quota total-storage-gb to 100 in tenancy where request.ad = '<AD>'
+set block-storage quota backup-count to 5 in tenancy where request.region = '<REGION>'

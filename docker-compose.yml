@@ -1,6 +1,8 @@
 # Local:   docker compose up -d --build   -> http://localhost:3000
 # Server:  set DOMAIN in .env and run with the "https" profile to put Caddy (automatic HTTPS) in front:
 #          docker compose --profile https up -d --build
+# Oracle Cloud Always Free (Ampere A1): add the "oracle" profile so the server isn't reclaimed as idle
+#          docker compose --profile oracle up -d --build      (see docs/deploy/oracle-cloud.md)
 services:
   app:
     build: .
@@ -29,6 +31,18 @@ services:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+
+  # Holds KEEPALIVE_MB of memory so Oracle never counts the server as idle (memory above 20%).
+  keepalive:
+    image: node:22-bookworm-slim
+    profiles: ["oracle"]
+    restart: unless-stopped
+    user: node
+    environment:
+      KEEPALIVE_MB: ${KEEPALIVE_MB:-1200}
+    volumes:
+      - ./deploy/keepalive.mjs:/keepalive.mjs:ro
+    command: ["node", "/keepalive.mjs"]
 
 volumes:
   caddy_data:

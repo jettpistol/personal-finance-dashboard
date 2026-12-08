@@ -69,7 +69,7 @@ npm run demo:reset   # or: rebuilds and reloads the "Prueba (demo)" profile only
 
 The database driver (better-sqlite3) has a compiled part that npm skips when install scripts are turned off (`ignore-scripts`, common on work laptops) or its download fails; the app would then stop with *Could not locate the bindings file*. `npm start`, `npm test`, `npm run demo:reset` and `npm run update` check it first and put it back: they download the ready-made copy, or compile it if that fails (on a Mac that needs `xcode-select --install`).
 
-The footer shows the version you're running (`Finanzas v0.17.1 · …`); it's bumped in the root `package.json` with every change, and each version is described in the **Patch notes** page linked from the footer (`web/public/patch-notes.html`).
+The footer shows the version you're running (`Finanzas v0.17.2 · …`); it's bumped in the root `package.json` with every change, and each version is described in the **Patch notes** page linked from the footer (`web/public/patch-notes.html`).
 
 ### Development
 
@@ -108,20 +108,20 @@ All state lives in `./data`: the SQLite database, receipts and `backups/`. Copyi
 1. Talk to **@BotFather** in Telegram, run `/newbot`, and copy the token into `TELEGRAM_BOT_TOKEN`.
 2. Each person opens **Ajustes → Notificaciones**, generates a code, sends `/start <code>` to the bot, and clicks "Ya lo envié".
 
-## Hosting later (Oracle Cloud free VM)
+## Hosting (Oracle Cloud free server)
 
-The same `docker compose` setup runs on a free Oracle Cloud Arm VM:
+The same `docker compose` setup runs on a free Oracle Cloud Arm server, private to the two of you through Tailscale, with nightly backups to Google Drive. Step by step, including the quota policy that stops anything from being billed: [`docs/deploy/oracle-cloud.md`](docs/deploy/oracle-cloud.md).
 
-- **Private (recommended)**: install Tailscale on the VM and on your devices. Keep `APP_BIND=127.0.0.1` and run `tailscale serve 3000`.
-- **Public with HTTPS**: point a domain at the VM, set `DOMAIN` and `SECURE_COOKIES=true`, then run `docker compose --profile https up -d --build`. Caddy obtains the certificate automatically.
+- **Private (recommended)**: Tailscale on the server and your devices, `APP_BIND=127.0.0.1`, `tailscale serve --bg 3000`.
+- **Public with HTTPS**: point a domain at the server, set `DOMAIN` and `SECURE_COOKIES=true`, then run `docker compose --profile https up -d --build`. Caddy obtains the certificate automatically.
 
-Copy `data/` off the VM regularly, for example with a cron job running `rclone` to Google Drive. Backups inside the VM don't help if the VM is lost.
+On Oracle, add `--profile oracle`: it starts a small `keepalive` service so Oracle doesn't reclaim the server as idle. Copy `data/` off the server every day (`deploy/offsite-backup.sh`); backups that stay on the server don't help if the server is lost.
 
 ## Project layout
 
 ```
 server/   Fastify + better-sqlite3 API (TypeScript). Domain logic in src/lib, routes in src/routes.
 web/      React + Mantine single-page app (TypeScript, Vite).
-deploy/   Caddyfile for the HTTPS profile.
+deploy/   Caddyfile for the HTTPS profile, Oracle Cloud quota policy, keepalive and off-site backup script.
 docs/     Questionnaire and design notes.
 ```
