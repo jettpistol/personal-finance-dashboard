@@ -29,7 +29,7 @@ Standing instructions for any agent working in this repo. They come from the own
    - update "Latest version" in the menubar.
 3. **Update the version mentioned in `README.md`** (`Finanzas vX.Y.Z · …`).
 4. **Update the guide** for anything a user would notice. If the README table of sections changes, the wiki sidebar follows it. Retake screenshots that changed (see Verify).
-5. **Verify** (below), then commit and push. Don't open a pull request unless the owner asks.
+5. **Verify** (below), then commit, **merge into `main` and push `main`** (the owner's choice, 2026-12-08: a personal project with one developer, so no pull requests). Fast-forward when possible; never force-push `main` or rewrite its history. Push the session branch too if you were given one.
 6. **Reply with a concise checklist** of every change, as `- [ ]` bullets (never the ✅ emoji), grouped by section of the app, plus any open question.
 7. **Don't push a tiny text fix on its own** (a typo, one line in CLAUDE.md): hold it and include it in the next batch of changes.
 
@@ -120,4 +120,4 @@ npm run demo:reset       # reloads only the Prueba (demo) profile, keeps logins 
 - Read, print or commit `.env`, `secret.key`, the Gmail app password, Mercado Pago tokens or other secrets. Never ask the owner to paste a token in chat. The API never returns the mail password.
 - Commit data folders (`data/`, `data-demo/`) or uploaded files.
 - Use the owner's email for anything but authorship.
-- Open a pull request, or push to a branch other than the one you were given, without being asked.
+- Open a pull request, or push to a branch other than `main` and the one you were given, without being asked.
