@@ -20,5 +20,8 @@ secret.key
 # synthetic files in server/test/statements/fixtures instead.
 *.pdf
 *.xlsx
+# Real statements dropped in any samples/ or private/ folder stay out of git. The one exception
+# is docs/templates/samples/: images drawn from the redacted fixtures (npm run template-samples).
 samples/
+!/docs/templates/samples/
 private/
